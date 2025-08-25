@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Thyroid Test Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f7fa; margin: 0; padding: 20px; }
+    .container { max-width: 700px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h2 { text-align: center; }
+    .hidden { display: none; }
+    .btn { background: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+    .btn:hover { background: #0056b3; }
+    .chatbox { width: 100%; height: 80px; border-radius: 8px; padding: 8px; }
+    .result { margin-top: 20px; padding: 15px; border-radius: 10px; background: #eef; }
+    .positive { color: red; font-weight: bold; }
+    .negative { color: green; font-weight: bold; }
+    canvas { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container" id="step1">
+    <h2>Patient Information</h2>
+    <label>Name:</label><br>
+    <input type="text" id="name"><br><br>
+    <label>Age:</label><br>
+    <input type="number" id="age"><br><br>
+    <label>Sex:</label><br>
+    <select id="sex">
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select><br><br>
+    <button class="btn" onclick="nextStep()">Next</button>
+  </div>
+
+  <div class="container hidden" id="step2">
+    <h2>Symptoms</h2>
+    <textarea id="symptoms" class="chatbox" placeholder="Enter symptoms here..."></textarea><br>
+    <button class="btn" onclick="nextStep2()">Next</button>
+  </div>
+
+  <div class="container hidden" id="step3">
+    <h2>Enter Test Values</h2>
+    <label>TT4 (µg/dL):</label><br>
+    <input type="number" id="tt4"><br><br>
+    <label>T4U (%):</label><br>
+    <input type="number" id="t4u"><br><br>
+    <label>FTI:</label><br>
+    <input type="number" id="fti"><br><br>
+    <label>TBG (mg/L):</label><br>
+    <input type="number" id="tbg"><br><br>
+    <button class="btn" onclick="showResult()">Get Report</button>
+  </div>
+
+  <div class="container hidden" id="result">
+    <h2>Final Report</h2>
+    <div id="reportText" class="result"></div>
+    <canvas id="reportChart" width="400" height="250"></canvas>
+  </div>
+
+<script>
+  let patientData = {};
+
+  function nextStep() {
+    patientData.name = document.getElementById("name").value;
+    patientData.age = document.getElementById("age").value;
+    patientData.sex = document.getElementById("sex").value;
+
+    if (!patientData.name || !patientData.age) {
+      alert("Please enter all patient details!");
+      return;
+    }
+
+    document.getElementById("step1").classList.add("hidden");
+    document.getElementById("step2").classList.remove("hidden");
+  }
+
+  function nextStep2() {
+    patientData.symptoms = document.getElementById("symptoms").value;
+    document.getElementById("step2").classList.add("hidden");
+    document.getElementById("step3").classList.remove("hidden");
+  }
+
+  function showResult() {
+    let tt4 = parseFloat(document.getElementById("tt4").value);
+    let t4u = parseFloat(document.getElementById("t4u").value);
+    let fti = parseFloat(document.getElementById("fti").value);
+    let tbg = parseFloat(document.getElementById("tbg").value);
+
+    let resultHTML = `<h3>Patient Details</h3>
+      <b>Name:</b> ${patientData.name}<br>
+      <b>Age:</b> ${patientData.age}<br>
+      <b>Sex:</b> ${patientData.sex}<br>
+      <b>Symptoms:</b> ${patientData.symptoms || "Not provided"}<br><hr>`;
+
+    resultHTML += "<h3>Test Results</h3>";
+    resultHTML += "TT4: " + (tt4 > 12.5 ? "<span class='positive'>Positive</span>" : "<span class='negative'>Normal</span>") + "<br>";
+    resultHTML += "T4U: " + (t4u > 38 ? "<span class='positive'>Positive</span>" : "<span class='negative'>Normal</span>") + "<br>";
+    resultHTML += "FTI: " + (fti > 4.2 ? "<span class='positive'>Positive</span>" : "<span class='negative'>Normal</span>") + "<br>";
+    resultHTML += "TBG: " + (tbg > 30 ? "<span class='positive'>Positive</span>" : "<span class='negative'>Normal</span>") + "<br>";
+
+    document.getElementById("reportText").innerHTML = resultHTML;
+    document.getElementById("step3").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    // Graph values
+    let ctx = document.getElementById('reportChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['TT4', 'T4U', 'FTI', 'TBG'],
+        datasets: [
+          {
+            label: 'Patient Value',
+            data: [tt4, t4u, fti, tbg],
+            backgroundColor: 'rgba(54, 162, 235, 0.7)'
+          },
+          {
+            label: 'Upper Normal Limit',
+            data: [12.5, 38, 4.2, 30],
+            backgroundColor: 'rgba(255, 99, 132, 0.7)'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>
